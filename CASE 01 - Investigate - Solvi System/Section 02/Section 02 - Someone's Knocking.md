@@ -1,4 +1,4 @@
-### Our mission is to identify any intrusion attempts against Solvi Systems. In order to do this, we'll start by reviewing some alerts.
+### **Our mission is to identify any intrusion attempts against Solvi Systems. In order to do this, we'll start by reviewing some alerts**
 
 ### You got an alert from your Web Application Firewall (WAF) appliance that someone may be trying to compromise your Solvi System's website!
 
