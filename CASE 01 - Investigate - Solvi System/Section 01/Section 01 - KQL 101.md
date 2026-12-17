@@ -1,22 +1,22 @@
-# To start your investigation, you will need access to the company's pool of data!
+### To start your investigation, you will need access to the company's pool of data!
 
 Employees
 | take 10
 
 ![alt text](image.png)
 
-# It shows 10 rows from Employees Table in a database.
+### It shows 10 rows from Employees Table in a database.
 
-# How many employees work at Solvi Systems?
+### How many employees work at Solvi Systems?
 
 Employees
 | count // 500 Employees
 
 ![alt text](image-1.png)
 
-# We can use the where operator with the Employees table to find a specific employee.
+### We can use the where operator with the Employees table to find a specific employee.
 
-# What is the CTO's name?
+### What is the CTO's name?
 
 Employees
 | where role == "CTO"
@@ -27,9 +27,9 @@ Employees
 "email_addr": "alexis_khoza@solvisystems.com"
 }
 
-# We can learn more about Alexis Khoza using information from other tables. Let's take her email address from the Employees table and use it in a query for the Email table.
+### We can learn more about Alexis Khoza using information from other tables. Let's take her email address from the Employees table and use it in a query for the Email table.
 
-# How many emails did Alexis Khoza receive?
+### How many emails did Alexis Khoza receive?
 
 let ctoEmailRecipient = Employees
 | where role == "CTO"
@@ -38,16 +38,16 @@ Email
 | where recipient in (ctoEmailRecipient)
 | count //31
 
-# How many distinct senders were seen in the email logs from eskom.co.za?
+### How many distinct senders were seen in the email logs from eskom.co.za?
 
-# distinct is used to get unique values
+### distinct is used to get unique values
 
 Email
 | where sender contains "eskom"
 | distinct sender
 | count // 745
 
-# How many distinct websites did “Alexis Khoza” visit?
+### How many distinct websites did “Alexis Khoza” visit?
 
 let ctoIP = Employees
 | where name contains "Alexis Khoza"
@@ -60,7 +60,7 @@ OutboundNetworkEvents
 
 ![alt text](image-2.png)
 
-# How many distinct domains in the PassiveDns records contain the word “real”?
+### How many distinct domains in the PassiveDns records contain the word “real”?
 
 PassiveDns
 | where domain contains "real"
@@ -69,12 +69,12 @@ PassiveDns
 
 ![alt text](image-3.png)
 
-# What IPs did the domain “bit.ly” resolve to (enter any one of them)?
+### What IPs did the domain “bit.ly” resolve to (enter any one of them)?
 
 PassiveDns
 | where domain contains "bit.ly" //30.99.71.8
 
-# How many distinct URLs did employees with the first name "Mary" Visit?
+### How many distinct URLs did employees with the first name "Mary" Visit?
 
 let maryIp = Employees
 | where name contains "mary"
@@ -84,7 +84,7 @@ OutboundNetworkEvents
 | distinct url
 | count // 847
 
-# How many authentication attempts did we see to the accounts of employees with the first name Mary?
+### How many authentication attempts did we see to the accounts of employees with the first name Mary?
 
 let maryUsername = Employees
 | where name contains "mary"
