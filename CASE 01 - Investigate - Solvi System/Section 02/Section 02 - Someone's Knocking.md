@@ -1,6 +1,6 @@
-# Our mission is to identify any intrusion attempts against Solvi Systems. In order to do this, we'll start by reviewing some alerts.
+### Our mission is to identify any intrusion attempts against Solvi Systems. In order to do this, we'll start by reviewing some alerts.
 
-# You got an alert from your Web Application Firewall (WAF) appliance that someone may be trying to compromise your Solvi System's website!
+### You got an alert from your Web Application Firewall (WAF) appliance that someone may be trying to compromise your Solvi System's website!
 
 {
 description: "DETECTION RULE TRIGGERED",
@@ -12,11 +12,11 @@ data: https://www.solvisystems.com/feedback?message=</script>.
 
 }
 
-# What kind of attack does the alert suggest happened?
+### What kind of attack does the alert suggest happened?
 
 // XSS
 
-# We can actually identify this request in our inbound browsing logs.
+### We can actually identify this request in our inbound browsing logs.
 
 InboundNetworkEvents
 | where url contains "alert"
@@ -30,29 +30,29 @@ InboundNetworkEvents
 "status_code": "404"
 }
 
-# What javascript command was the attacker trying to run?
+### What javascript command was the attacker trying to run?
 
 // alert
 
-# Fortunately, it looks like they didn't have much luck!
+### Fortunately, it looks like they didn't have much luck!
 
-# What response code did they receive from the website?
+### What response code did they receive from the website?
 
 // 404 --> Not Found
 
-# Let's take some notes on the details of this event. These details may help us find more malicious activity later.
+### Let's take some notes on the details of this event. These details may help us find more malicious activity later.
 
-# What user agent did the attackers use to make the web requests in this attack? Enter only the initial part of the user agent (XXXXX/N.NN).
+### What user agent did the attackers use to make the web requests in this attack? Enter only the initial part of the user agent (XXXXX/N.NN).
 
 // "user_agent": "Opera/8.64
 
-# On what day did the attack happen? Give the timestamp in the format YYYY-MM-DD.
+### On what day did the attack happen? Give the timestamp in the format YYYY-MM-DD.
 
 // 2024-05-03
 
-# Ok, that first attempt was unsuccessful but it may not have been the only one.
+### Ok, that first attempt was unsuccessful but it may not have been the only one.
 
-# Let's look for other malicious requests the attacker could have made around that time. It looks like the attacker varied the ip addresses they used to make these requests.
+### Let's look for other malicious requests the attacker could have made around that time. It looks like the attacker varied the ip addresses they used to make these requests.
 
 InboundNetworkEvents
 | where user_agent contains "opera/8.64"
@@ -62,25 +62,25 @@ InboundNetworkEvents
 
 ![alt text](image.png)
 
-# Were any of these attacks successful? (yes/no)
+### Were any of these attacks successful? (yes/no)
 
 // No
 
-# What IP addresses did the requests originate from? (Enter any of them.)
+### What IP addresses did the requests originate from? (Enter any of them.)
 
 // 13.201.46.208
 
-# It looks like the threat actor did some reconnaissance prior to the attack. They were seen browsing the company website before sending malicious requests to it.
+### It looks like the threat actor did some reconnaissance prior to the attack. They were seen browsing the company website before sending malicious requests to it.
 
-# How many total records do we have of them browsing Solvi Systems?
+### How many total records do we have of them browsing Solvi Systems?
 
 InboundNetworkEvents
 | where user_agent contains "opera/8.64"
 | count // 64
 
-# Now that we know more about the threat actors' infrastructure, we can pivot out even further and see what else the threat actor may have done.
+### Now that we know more about the threat actors' infrastructure, we can pivot out even further and see what else the threat actor may have done.
 
-# What is the timestamp of the first web request the threat actor sent to Solvi System's website?
+### What is the timestamp of the first web request the threat actor sent to Solvi System's website?
 
 ![alt text](image-1.png)
 
@@ -96,9 +96,9 @@ InboundNetworkEvents
 "status_code": "200"
 }
 
-# Looks like the threat actors did some research beforehand. They were interested in one very special software developed by Solvi Systems.
+### Looks like the threat actors did some research beforehand. They were interested in one very special software developed by Solvi Systems.
 
-# Which product did the threat actors research before the day that they sent the malicious web requests?
+### Which product did the threat actors research before the day that they sent the malicious web requests?
 
 InboundNetworkEvents
 | where user_agent contains "opera/8.64"
@@ -113,13 +113,13 @@ InboundNetworkEvents
 "status_code": "200"
 }
 
-# So we know the web exploitation attempts failed, but surely that couldn't be the end of it. Based on the reconnaissance we saw, these threat actors were far too interested in Solvi Systems to give up that easily.
+### So we know the web exploitation attempts failed, but surely that couldn't be the end of it. Based on the reconnaissance we saw, these threat actors were far too interested in Solvi Systems to give up that easily.
 
-# Let's try pivoting on the adversary infrastructure to see if they tried to get in some other way.
+### Let's try pivoting on the adversary infrastructure to see if they tried to get in some other way.
 
-# First we'll look in PassiveDns to see if there are any domains registered by the adversary.
+### First we'll look in PassiveDns to see if there are any domains registered by the adversary.
 
-# How many distinct domains do the ip addresses used by the threat actor resolve to?
+### How many distinct domains do the ip addresses used by the threat actor resolve to?
 
 // These IPs were used by attackers, We found it by:
 
@@ -136,11 +136,11 @@ energy-trends4u.net
 news-on-industry.com
 eco-awareness-update.net
 
-# Hmmm… These domains smell like they were registered for nefarious purposes. Perhaps for…phishing?
+### Hmmm… These domains smell like they were registered for nefarious purposes. Perhaps for…phishing?
 
-# Let's check out the email logs to confirm.
+### Let's check out the email logs to confirm.
 
-# Did we receive any emails containing these domains? (yes/no)
+### Did we receive any emails containing these domains? (yes/no)
 
 Email
 | where link contains "energy-trends4u.net"
