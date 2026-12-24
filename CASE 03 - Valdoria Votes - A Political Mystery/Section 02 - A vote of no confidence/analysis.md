@@ -1,131 +1,175 @@
-# Data Tables
+## Data Tables
 
 ![alt text](image.png)
 
-## 01. Which table would tell us if Barry Schmelly received a suspicious email?
+---
 
-// Email
+**Q: 01. Which table would tell us if Barry Schmelly received a suspicious email?**
 
-## 02. Which table would tell us if he went to his bank website to see how much money he had?
+**Answer:** Email
 
-// OutboundNetworkEvents
+---
 
-## 03. Which table would tell us if Barry Schmelly saved a malicious file on his computer?
+**Q: 02. Which table would tell us if he went to his bank website to see how much money he had?**
 
-// FileCreationEvents
+**Answer:** OutboundNetworkEvents
 
-## 04. Which table would tell us if Barry Schmelly opened that malicious file that was saved on his computer?
+---
 
-// ProcessEvents
+**Q: 03. Which table would tell us if Barry Schmelly saved a malicious file on his computer?**
 
-## 05. Which table would you look in to see if that malicious file was detected on Barry Schmelly's machine?
+**Answer:** FileCreationEvents
 
-// SecurityAlerts
+---
 
-### An unknown hacking group claims to have compromised the voting machines in Valdoria.
+**Q: 04. Which table would tell us if Barry Schmelly opened that malicious file that was saved on his computer?**
 
-### But how? The voting machines are supposed to be extremely hard to hack! The voting systems are airgapped. So how did they actually do it? How could they have done it?
+**Answer:** ProcessEvents
+
+---
+
+**Q: 05. Which table would you look in to see if that malicious file was detected on Barry Schmelly's machine?**
+
+**Answer:** SecurityAlerts
+
+An unknown hacking group claims to have compromised the voting machines in Valdoria.
+
+---
+
+**Q: But how? The voting machines are supposed to be extremely hard to hack! The voting systems are airgapped. So how did they actually do it? How could they have done it?**
 
 ![alt text](image-1.png)
 
-### The threat actor thought they were being slick, but in the poster, you can see they didn't practice good OPSEC—and their IP was revealed to anyone reading it! 😂
+The threat actor thought they were being slick, but in the poster, you can see they didn't practice good OPSEC—and their IP was revealed to anyone reading it! 😂
 
-### To read more about Operational Security (OPSEC) click here.
+To read more about Operational Security (OPSEC) click here.
 
-## 06. What IP address did they forget to hide in the poster?
+---
 
-// 55.49.227.170
+**Q: 06. What IP address did they forget to hide in the poster?**
 
-### The threat actor left us a breadcrumb to follow! Let’s take that IP address they were using and see if we can find any signs of it interacting with our network.
+**Answer:** 55.49.227.170
 
-### We can check for this in our InboundNetworkEvents logs—records that capture any browsing activity directed at our network.
+The threat actor left us a breadcrumb to follow! Let’s take that IP address they were using and see if we can find any signs of it interacting with our network.
 
-## 07.Is there any evidence of traffic from this IP address to our network? (yes/no)
+We can check for this in our InboundNetworkEvents logs—records that capture any browsing activity directed at our network.
 
+---
+
+**Q: 07.Is there any evidence of traffic from this IP address to our network? (yes/no)**
+
+```kql
 NetworkFlow
 | where dest_ip == "55.49.227.170"
+```
 
+```kql
 InboundNetworkEvents
 | where src_ip contains "55.49.227.170"
+```
 
-// No
+**Answer:** No
 
-### Well, that’s reassuring! But before we wrap up our investigation, let’s take a quick look at our PassiveDNS table to see what else we can learn about that IP.
+Well, that’s reassuring! But before we wrap up our investigation, let’s take a quick look at our PassiveDNS table to see what else we can learn about that IP.
 
-### PassiveDNS is a tool that keeps a record of which domain names (like websites) have been connected to specific IP addresses over time. This allows us to look back and see which websites or services might have used a particular IP, helping us track any suspicious or malicious activity
+PassiveDNS is a tool that keeps a record of which domain names (like websites) have been connected to specific IP addresses over time. This allows us to look back and see which websites or services might have used a particular IP, helping us track any suspicious or malicious activity
 
-## 08. How many domains resolved to the IP 55.49.**.\***?
+---
 
+**Q: 08. How many domains resolved to the IP 55.49.**.\***?**
+
+```kql
 PassiveDns
 | where ip contains "55.49.227.170" // 2
+```
 
 ![alt text](image-2.png)
 
-valdoriavotesgov.com
-shadow-hackers-r.us
+- valdoriavotesgov.com
+- shadow-hackers-r.us
 
-### Whoa! One of them seems to be Valdoria related.
+Whoa! One of them seems to be Valdoria related.
 
-### but it doesn't look quite right.
+but it doesn't look quite right.
 
-## 09. What is the Valdoria related domain resolving to that IP?
+---
 
-// valdoriavotesgov.com
+**Q: 09. What is the Valdoria related domain resolving to that IP?**
 
-### But legitimate domains used by the government of Valdoria use the .gov top-level domain (TLD).
+**Answer:** valdoriavotesgov.com
 
-### A TLD is the last part of a domain name, like .com, .org, or .gov, which indicates the domain's purpose or origin. In this case, .gov is reserved for government use.
+But legitimate domains used by the government of Valdoria use the .gov top-level domain (TLD).
 
-## 10. What is the legitimate domain for the Valdoria Elections Board?
+A TLD is the last part of a domain name, like .com, .org, or .gov, which indicates the domain's purpose or origin. In this case, .gov is reserved for government use.
 
+---
+
+**Q: 10. What is the legitimate domain for the Valdoria Elections Board?**
+
+```kql
 PassiveDns
 | where domain contains "valdoria"
 | distinct domain // valdoriavotes.gov
+```
 
-### Tricky, tricky! Sounds like we've got ourselves an investigation!
+Tricky, tricky! Sounds like we've got ourselves an investigation!
 
-### Let’s pivot on the fake Valdoria domain to see if it’s been associated with other IPs.
+Let’s pivot on the fake Valdoria domain to see if it’s been associated with other IPs.
 
-## 11. How many IP addresses did the fraudulent Valdoria government domain resolve to?
+---
 
+**Q: 11. How many IP addresses did the fraudulent Valdoria government domain resolve to?**
+
+```kql
 PassiveDns
 | where domain contains "valdoriavotesgov"
 | distinct ip,domain // 3
+```
 
 55.49.227.170
 214.85.104.248
 157.100.244.104
 
-### Great! We've uncovered some additional IP addresses that the threat actor was using! It's always important to be thorough in an investigation, so let’s check if there’s any browsing activity from these IPs to our network.
+Great! We've uncovered some additional IP addresses that the threat actor was using! It's always important to be thorough in an investigation, so let’s check if there’s any browsing activity from these IPs to our network.
 
-### …but I have a bad memory 🤦‍♂️
+…but I have a bad memory 🤦‍♂️
 
-## 12. Which table should we be looking at for records of that kind of activity again?
+---
 
-// InboundNetworkEvents
+**Q: 12. Which table should we be looking at for records of that kind of activity again?**
 
-## 13. How many requests do we see to our network from those IPs?
+**Answer:** InboundNetworkEvents
 
+---
+
+**Q: 13. How many requests do we see to our network from those IPs?**
+
+```kql
 let attackerIps = PassiveDns
 | where domain contains "valdoriavotesgov"
 | distinct ip;
 InboundNetworkEvents
 | where src_ip in (attackerIps)
 | count //26
+```
 
-### It looks like the actor started with researching employees at the Elections Board.
+It looks like the actor started with researching employees at the Elections Board.
 
-## 14. Which phase of the Cyber Kill Chain is this called?
+---
 
-// Recon
+**Q: 14. Which phase of the Cyber Kill Chain is this called?**
 
-### We can learn a lot more about the threat actor's motives by analyzing their browsing history. Let’s dig deeper!
+**Answer:** Recon
 
-### In the first record we have of their activity, the hackers seemed focused on learning more about a certain group at the Valdoria Board of Elections.
+We can learn a lot more about the threat actor's motives by analyzing their browsing history. Let’s dig deeper!
 
-## 15. What group were they specifically interested in?
+In the first record we have of their activity, the hackers seemed focused on learning more about a certain group at the Valdoria Board of Elections.
 
-// new hires
+---
+
+**Q: 15. What group were they specifically interested in?**
+
+**Answer:** new hires
 
 https://valdoriavotes.gov/search=Valdoria+Board+of+Elections+new+hires+2024
 https://valdoriavotes.gov/search=onboarding+documents+for+seasonal+poll+workers
@@ -154,58 +198,79 @@ https://valdoriavotes.gov/news/valdoria-hires-additional-poll-workers/why-more-p
 https://valdoriavotes.gov/news/election-interference-prevention-2024/expert-analysis-on-preventive-measures
 https://valdoriavotes.gov/news/valdoria-adopts-new-voting-machines/what-to-expect-in-2024
 
-### They left a pretty clear clue about their intentions by researching our ability to prevent malicious activity.
+They left a pretty clear clue about their intentions by researching our ability to prevent malicious activity.
 
-## 16. What specific area of our prevention measures were the threat actors interested in?
+---
 
-// election interference
+**Q: 16. What specific area of our prevention measures were the threat actors interested in?**
 
-### We’re onto them and starting to get a clearer picture of their plans! Let’s keep digging through their browsing history to see exactly how they intended to interfere with the election.
+**Answer:** election interference
 
-## 17. What important machines were the hackers trying to get into? (two words)
+We’re onto them and starting to get a clearer picture of their plans! Let’s keep digging through their browsing history to see exactly how they intended to interfere with the election.
 
-// Voting Machines
+---
 
-### The hackers even tried to locate a specific document that would reveal exactly how the machines operate.
+**Q: 17. What important machines were the hackers trying to get into? (two words)**
 
-### With this information—like configuration details or default passwords—they could create a more effective plan to hack the machines.
+**Answer:** Voting Machines
 
-## 18. Which document were the hackers looking for? (two words)
+The hackers even tried to locate a specific document that would reveal exactly how the machines operate.
 
-// Technical Manual
+With this information—like configuration details or default passwords—they could create a more effective plan to hack the machines.
 
-### So we know they were targeting voting machines, but did they actually succeed?
+---
 
-### Let’s look for evidence in our data. Remember, there was a suspicious-looking Valdoria domain registered by the adversaries.
+**Q: 18. Which document were the hackers looking for? (two words)**
 
-## 19. Let’s check if there’s any traffic to it—has any of our employees visited that domain for any reason? (yes/no)
+**Answer:** Technical Manual
 
+---
+
+**Q: So we know they were targeting voting machines, but did they actually succeed?**
+
+Let’s look for evidence in our data. Remember, there was a suspicious-looking Valdoria domain registered by the adversaries.
+
+---
+
+**Q: 19. Let’s check if there’s any traffic to it—has any of our employees visited that domain for any reason? (yes/no)**
+
+```kql
 OutboundNetworkEvents
 | where url contains "valdoriavotesgov.com"
+```
 
 timestamp method src_ip user_agent url
 2024-10-07 10:46:45+00:00 GET 10.10.0.4 Mozilla/5.0 (Windows NT 5.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.99 Safari/537.36 https://valdoriavotesgov.com/login
 2024-10-07 10:46:47+00:00 GET 10.10.0.4 Mozilla/5.0 (Windows NT 5.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.99 Safari/537.36 https://valdoriavotesgov.com/login?username=ansnooper&password=****\*\**\***
 
-### Deeep Deep sigh… This is not what we wanted to see at all.
+Deeep Deep sigh… This is not what we wanted to see at all.
 
-### Looks like there was traffic to that domain.
+Looks like there was traffic to that domain.
 
-## 20. When did someone first browse to that domain?(paste the full timestamp)
+---
 
-// 2024-10-07 10:46:45+00:00
+**Q: 20. When did someone first browse to that domain?(paste the full timestamp)**
 
-### The page appears to be some sort of login page…
+**Answer:** 2024-10-07 10:46:45+00:00
 
-### Could it be a phishing page😱?
+The page appears to be some sort of login page…
+
+---
+
+**Q: Could it be a phishing page😱?**
 
 ![alt text](image-3.png)
 
-## 21. Did anyone enter their credentials on that phishing page ? (yes/no)
+---
 
+**Q: 21. Did anyone enter their credentials on that phishing page ? (yes/no)**
+
+```kql
 OutboundNetworkEvents
 | where url contains "valdoriavotesgov.com"
+```
 
+```json
 {
 "timestamp": "2024-10-07 10:46:47+00:00",
 "method": "GET",
@@ -213,55 +278,76 @@ OutboundNetworkEvents
 "user_agent": "Mozilla/5.0 (Windows NT 5.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.99 Safari/537.36",
 "url": "https://valdoriavotesgov.com/login?username=ansnooper&password=**********"
 }
+```
 
-// Yes
+**Answer:** Yes
 
-## 22. When did they enter their credentials into that page? (paste the full timestamp)
+---
 
-// 2024-10-07 10:46:47+00:00
+**Q: 22. When did they enter their credentials into that page? (paste the full timestamp)**
 
-## 23. What is the username of the employee that entered their credentials on that phishing page?
+**Answer:** 2024-10-07 10:46:47+00:00
 
-// ansnooper
+---
 
-### If we take the source IP from that web request to the phishing page, we can use it to pivot to the Employees table and identify the person who entered their credentials.
+**Q: 23. What is the username of the employee that entered their credentials on that phishing page?**
 
-## 24. What is the name of the employee who entered their credentials?
+**Answer:** ansnooper
 
+If we take the source IP from that web request to the phishing page, we can use it to pivot to the Employees table and identify the person who entered their credentials.
+
+---
+
+**Q: 24. What is the name of the employee who entered their credentials?**
+
+```kql
 Employees
 | where ip_addr == "10.10.0.4"
 | distinct name // Anderson Snooper
+```
 
-## 25. What is Snooper's role?
+---
 
+**Q: 25. What is Snooper's role?**
+
+```kql
 Employees
 | where ip_addr == "10.10.0.4"
 | distinct role // Temp Election Support Staff Lead
+```
 
-### Luckily, we have pretty strict guidance, and Snooper should have enabled Multi-Factor Authentication, so this shouldn't be a big deal—as long as Snooper followed it, this shouldn't be a big deal at all!
+Luckily, we have pretty strict guidance, and Snooper should have enabled Multi-Factor Authentication, so this shouldn't be a big deal—as long as Snooper followed it, this shouldn't be a big deal at all!
 
-## 26. Did Snooper have Multiple Factor Authentication enabled (yes/no)
+26. Did Snooper have Multiple Factor Authentication enabled (yes/no)
 
+```kql
 Employees
 | where ip_addr == "10.10.0.4"
 | distinct mfa_enabled // False
+```
 
-### Ugh! Looks like someone didn't bother to follow the security guidelines! Thanks to that slip-up, the threat actor managed to log into Snooper's account.
+Ugh! Looks like someone didn't bother to follow the security guidelines! Thanks to that slip-up, the threat actor managed to log into Snooper's account.
 
-## 27. What table would we find this logon activity in?
+---
 
-// AuthenticationEvents
+**Q: 27. What table would we find this logon activity in?**
 
-### After successfully capturing Snooper's credentials on the phishing page, the threat actor didn’t waste any time and quickly attempted to access his account using one of their known IP addresses.
+**Answer:** AuthenticationEvents
 
-### This is a classic example of credential theft leading straight to unauthorized access and why Multi-Factor Authentication is so important!
+After successfully capturing Snooper's credentials on the phishing page, the threat actor didn’t waste any time and quickly attempted to access his account using one of their known IP addresses.
 
-## 28. When did the threat actor login to Snooper's account?
+This is a classic example of credential theft leading straight to unauthorized access and why Multi-Factor Authentication is so important!
 
+---
+
+**Q: 28. When did the threat actor login to Snooper's account?**
+
+```kql
 let snooperUsername =Employees
 | where ip_addr == "10.10.0.4"
 | distinct username;
 AuthenticationEvents
 | where username in (snooperUsername) // 2024-10-07 15:46:45+00:00
+```
 
 ![alt text](image-4.png)

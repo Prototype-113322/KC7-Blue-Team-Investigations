@@ -8,7 +8,7 @@ Temporary election staff lead Anderson Snooper visited a lookalike login page. F
 
 A separate helpdesk impersonation obtained a password reset for Election Commissioner Arrack Bobama. His account contacted the machine vendor and received a technical guide. Both the vendor and chatbot described machines requiring physical access. In the case’s ending, the attackers used their collected material to make an intimidating video after failing to alter the votes.
 
-Two account breaches pursue voting-machine information
+**Two account breaches pursue voting-machine information**
 A lookalike page and helpdesk impersonation expose staff accounts used to question a supervisor, chatbot and machine vendor.
 
 Solid arrows: recorded actions or relationships. Dashed arrows: inferred connections or explicitly labeled scenario outcomes.

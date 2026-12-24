@@ -8,12 +8,9 @@ In this module, you'll help Encryptodera get to the bottom of a dangerous disgru
 
 ## What you'll learn
 
-### By the end of this game, you will be able to
+By the end of this game, you will be able to
 
-### Distinguish malicious insider activity from an external attacker’s use of a compromised account.
-
-### Explain how privileged credentials and centralized administration can amplify ransomware impact.
-
-### Evaluate unusual data movement against business context before concluding that theft occurred.
-
-### Correlate identity, endpoint, and network evidence to assess data loss.
+- Distinguish malicious insider activity from an external attacker’s use of a compromised account.
+- Explain how privileged credentials and centralized administration can amplify ransomware impact.
+- Evaluate unusual data movement against business context before concluding that theft occurred.
+- Correlate identity, endpoint, and network evidence to assess data loss.

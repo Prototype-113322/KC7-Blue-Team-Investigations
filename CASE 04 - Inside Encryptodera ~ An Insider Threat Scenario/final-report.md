@@ -8,26 +8,26 @@ Someone later accessed Barry’s mailbox from an external IP. Nine internal phis
 
 Contractor Jane Smith was involved in a separate operation. Her computer repeatedly sent traffic to an external FTP server. Messages to an outside contact and encoded commands described plans to collect cryptocurrency-related information and transfer it out of the company.
 
-Barry’s collection of company files
+**Barry’s collection of company files**
 Barry’s workstation collects proprietary documents and issues commands to move them through cloud storage and a removable drive.
 
 Solid arrows: recorded actions or relationships. Dashed arrows: inferred connections.
 
 This collection predates the later external access to Barry’s mailbox.
 
-A compromised mailbox precedes widespread ransomware
+**A compromised mailbox precedes widespread ransomware**
 Internal phishing reaches Robin’s laptop, while administrator logins connect additional systems and precede ransom notes on 306 hosts.
 
 Solid arrows: recorded actions or relationships. Dashed arrows: inferred connections.
 
 Valerie’s recorded credential dump occurs after the earlier domain-controller login; it cannot explain that access.
 
-Jane’s separate FTP operation
+**Jane’s separate FTP operation**
 Jane’s correspondence and encoded commands describe cryptocurrency-data collection, while network flows independently record repeated FTP traffic.
 
 The network flows confirm traffic, not the contents of the transferred files.
 
-# How we investigated it
+## How we investigated it
 
 Barry’s angry messages explained the complaint about him, but we checked his computer to find out what he had done. The employee directory gave us his hostname and IP. File records identified the sensitive material; process records showed archive creation, an upload command, and copies to SchmellyDrive.
 
